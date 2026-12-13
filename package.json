@@ -4,7 +4,7 @@
   "private": true,
   "description": "Every website has a world — scan a site and explore it as a 3D city.",
   "author": "Alp Tuna <contact@alpt.me>",
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

@@ -1,4 +1,4 @@
-/* SiteWorld — Copyright (c) 2026 Alp Tuna <contact@alpt.me>. MIT License. */
+/* SiteWorld — Copyright (c) 2026 Alp Tuna <contact@alpt.me>. AGPL-3.0-only. */
 
 /**
  * Shared, mutable input state for walk mode. The on-screen touch pad (DOM)

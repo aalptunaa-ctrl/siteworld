@@ -1,4 +1,4 @@
-/* SiteWorld — Copyright (c) 2026 Alp Tuna <contact@alpt.me>. MIT License. */
+/* SiteWorld — Copyright (c) 2026 Alp Tuna <contact@alpt.me>. AGPL-3.0-only. */
 
 // Self-hosted fonts (Fontsource): no network dependency at build time, and the
 // latin-ext subsets cover Turkish and other Latin-script languages.

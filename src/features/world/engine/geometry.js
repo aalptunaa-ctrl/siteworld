@@ -1,4 +1,4 @@
-/* SiteWorld — Copyright (c) 2026 Alp Tuna <contact@alpt.me>. MIT License. */
+/* SiteWorld — Copyright (c) 2026 Alp Tuna <contact@alpt.me>. AGPL-3.0-only. */
 
 /**
  * 2D oriented-rectangle helpers on the ground plane (x, z). Used by the

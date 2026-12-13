@@ -1,4 +1,4 @@
-/* SiteWorld — Copyright (c) 2026 Alp Tuna <contact@alpt.me>. MIT License. */
+/* SiteWorld — Copyright (c) 2026 Alp Tuna <contact@alpt.me>. AGPL-3.0-only. */
 
 /** Human-readable labels for data enums. */
 

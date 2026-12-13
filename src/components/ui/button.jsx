@@ -1,4 +1,4 @@
-/* SiteWorld — Copyright (c) 2026 Alp Tuna <contact@alpt.me>. MIT License. */
+/* SiteWorld — Copyright (c) 2026 Alp Tuna <contact@alpt.me>. AGPL-3.0-only. */
 
 import { Slot } from "@radix-ui/react-slot";
 import { cva } from "class-variance-authority";

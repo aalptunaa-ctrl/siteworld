@@ -193,4 +193,10 @@ its dark interface and has its own Day / Night switch.
 SiteWorld is created by **Alp Tuna**
 ([contact@alpt.me](mailto:contact@alpt.me)).
 
-Released under the [MIT License](LICENSE). Copyright © 2026 Alp Tuna.
+Copyright © 2026 Alp Tuna. Released under the
+[GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only).
+
+You may use, change and share SiteWorld. If you run a modified version for
+other people over a network (for example as a website), you must offer them
+the source code of your version under the same license. For other licensing,
+contact [contact@alpt.me](mailto:contact@alpt.me).

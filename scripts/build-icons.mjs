@@ -1,4 +1,4 @@
-// SiteWorld — Copyright (c) 2026 Alp Tuna <contact@alpt.me>. MIT License.
+// SiteWorld — Copyright (c) 2026 Alp Tuna <contact@alpt.me>. AGPL-3.0-only.
 //
 // Renders the raster icons from the one source mark, src/app/icon.svg.
 // Run it after changing the mark:  node scripts/build-icons.mjs

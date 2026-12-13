@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* SiteWorld — Copyright (c) 2026 Alp Tuna <contact@alpt.me>. MIT License. */
+/* SiteWorld — Copyright (c) 2026 Alp Tuna <contact@alpt.me>. AGPL-3.0-only. */
 
 /**
  * Move finished scans between SiteWorld databases — e.g. the example cities

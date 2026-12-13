@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SiteWorld — Copyright (c) 2026 Alp Tuna <contact@alpt.me>. MIT License.
+# SiteWorld — Copyright (c) 2026 Alp Tuna <contact@alpt.me>. AGPL-3.0-only.
 # One-time setup for a fresh Ubuntu server (tested target: Oracle Cloud
 # Always Free, Ampere A1, Ubuntu 24.04 aarch64). Installs Docker, adds swap,
 # turns on automatic security updates and checks out SiteWorld.
