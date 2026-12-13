@@ -39,7 +39,9 @@ COPY --from=build /app/.next ./.next
 COPY --from=build /app/public ./public
 COPY next.config.mjs ./
 COPY scripts ./scripts
-RUN mkdir -p /data && chown node:node /data
+# The app runs as "node": it writes the database to /data and Next.js writes
+# optimized images to .next/cache.
+RUN mkdir -p /data .next/cache && chown node:node /data && chown -R node:node .next/cache
 USER node
 VOLUME ["/data"]
 EXPOSE 3000
