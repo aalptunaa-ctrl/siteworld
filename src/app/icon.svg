@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- SiteWorld mark: a small city on a planet; some windows lit. Source for all raster icons (scripts/build-icons.mjs). -->
+  <defs><clipPath id="planet"><circle cx="16" cy="16" r="14"/></clipPath></defs>
+  <circle cx="16" cy="16" r="14" fill="#08112a"/>
+  <g clip-path="url(#planet)">
+    <rect x="6.5" y="13" width="5.5" height="10" rx="1" fill="#8a98c2"/>
+    <rect x="7.5" y="15" width="1.5" height="1.5" rx=".3" fill="#ffe08a"/>
+    <rect x="9.5" y="15" width="1.5" height="1.5" rx=".3" fill="#08112a" fill-opacity=".45"/>
+    <rect x="7.5" y="18" width="1.5" height="1.5" rx=".3" fill="#08112a" fill-opacity=".45"/>
+    <rect x="9.5" y="18" width="1.5" height="1.5" rx=".3" fill="#ffe08a"/>
+    <rect x="13.25" y="6.5" width="5.5" height="16.5" rx="1" fill="#3d73ff"/>
+    <rect x="14.25" y="8.5" width="1.5" height="1.5" rx=".3" fill="#ffe08a"/>
+    <rect x="16.25" y="8.5" width="1.5" height="1.5" rx=".3" fill="#ffe08a"/>
+    <rect x="14.25" y="11.5" width="1.5" height="1.5" rx=".3" fill="#08112a" fill-opacity=".45"/>
+    <rect x="16.25" y="11.5" width="1.5" height="1.5" rx=".3" fill="#ffe08a"/>
+    <rect x="14.25" y="14.5" width="1.5" height="1.5" rx=".3" fill="#ffe08a"/>
+    <rect x="16.25" y="14.5" width="1.5" height="1.5" rx=".3" fill="#08112a" fill-opacity=".45"/>
+    <rect x="14.25" y="17.5" width="1.5" height="1.5" rx=".3" fill="#08112a" fill-opacity=".45"/>
+    <rect x="16.25" y="17.5" width="1.5" height="1.5" rx=".3" fill="#08112a" fill-opacity=".45"/>
+    <rect x="20" y="10.5" width="5.5" height="12.5" rx="1" fill="#9a82ff"/>
+    <rect x="21" y="12.5" width="1.5" height="1.5" rx=".3" fill="#08112a" fill-opacity=".45"/>
+    <rect x="23" y="12.5" width="1.5" height="1.5" rx=".3" fill="#ffe08a"/>
+    <rect x="21" y="15.5" width="1.5" height="1.5" rx=".3" fill="#ffe08a"/>
+    <rect x="23" y="15.5" width="1.5" height="1.5" rx=".3" fill="#08112a" fill-opacity=".45"/>
+    <rect x="21" y="18.5" width="1.5" height="1.5" rx=".3" fill="#ffe08a"/>
+    <rect x="23" y="18.5" width="1.5" height="1.5" rx=".3" fill="#ffe08a"/>
+    <ellipse cx="16" cy="34" rx="22" ry="12.5" fill="#111e3f"/>
+    <ellipse cx="16" cy="34" rx="22" ry="12.5" fill="none" stroke="#2fd8e8" stroke-width="1.8"/>
+  </g>
+  <circle cx="16" cy="16" r="14" fill="none" stroke="#263a6b" stroke-width="1.2"/>
+</svg>

@@ -1,0 +1,282 @@
+/* SiteWorld — Copyright (c) 2026 Alp Tuna <contact@alpt.me>. MIT License. */
+
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "../styles/tokens.css";
+
+/*
+ * Theme mapping. Semantic names follow the shadcn/ui convention so that
+ * components added later with `npx shadcn add` pick up SiteWorld's tokens
+ * without edits. SiteWorld-specific names (night, ink, electric, cyan,
+ * violet, status) are exposed alongside for the 3D HUD and landing work.
+ */
+@theme inline {
+  /* shadcn/ui semantic colors */
+  --color-background: var(--sw-night-900);
+  --color-foreground: var(--sw-ink-50);
+  --color-card: var(--sw-night-850);
+  --color-card-foreground: var(--sw-ink-50);
+  --color-popover: var(--sw-night-850);
+  --color-popover-foreground: var(--sw-ink-50);
+  --color-primary: var(--sw-electric-500);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--sw-night-800);
+  --color-secondary-foreground: var(--sw-ink-50);
+  --color-muted: var(--sw-night-800);
+  --color-muted-foreground: var(--sw-ink-400);
+  --color-accent: var(--sw-night-700);
+  --color-accent-foreground: var(--sw-ink-50);
+  --color-destructive: var(--sw-danger);
+  --color-border: var(--sw-line);
+  --color-input: var(--sw-line-strong);
+  --color-ring: var(--sw-electric-400);
+
+  /* SiteWorld palette */
+  --color-night-950: var(--sw-night-950);
+  --color-night-900: var(--sw-night-900);
+  --color-night-850: var(--sw-night-850);
+  --color-night-800: var(--sw-night-800);
+  --color-night-700: var(--sw-night-700);
+  --color-night-600: var(--sw-night-600);
+  --color-ink-50: var(--sw-ink-50);
+  --color-ink-200: var(--sw-ink-200);
+  --color-ink-400: var(--sw-ink-400);
+  --color-ink-500: var(--sw-ink-500);
+  --color-electric-300: var(--sw-electric-300);
+  --color-electric-400: var(--sw-electric-400);
+  --color-electric-500: var(--sw-electric-500);
+  --color-electric-600: var(--sw-electric-600);
+  --color-cyan-300: var(--sw-cyan-300);
+  --color-cyan-400: var(--sw-cyan-400);
+  --color-cyan-500: var(--sw-cyan-500);
+  --color-violet-300: var(--sw-violet-300);
+  --color-violet-400: var(--sw-violet-400);
+  --color-violet-500: var(--sw-violet-500);
+  --color-amber-300: var(--sw-amber-300);
+  --color-amber-400: var(--sw-amber-400);
+  --color-amber-500: var(--sw-amber-500);
+  --color-success: var(--sw-success);
+  --color-warning: var(--sw-warning);
+  --color-danger: var(--sw-danger);
+  --color-unknown: var(--sw-unknown);
+  --color-line: var(--sw-line);
+  --color-line-strong: var(--sw-line-strong);
+  --color-glass: var(--sw-glass);
+  --color-glass-strong: var(--sw-glass-strong);
+
+  /* Typography */
+  --font-display: var(--sw-font-display);
+  --font-sans: var(--sw-font-body);
+  --font-mono: var(--sw-font-data);
+  --text-xs: var(--sw-text-xs);
+  --text-sm: var(--sw-text-sm);
+  --text-base: var(--sw-text-base);
+  --text-lg: var(--sw-text-lg);
+  --text-xl: var(--sw-text-xl);
+  --text-2xl: var(--sw-text-2xl);
+  --text-3xl: var(--sw-text-3xl);
+  --text-4xl: var(--sw-text-4xl);
+  --text-5xl: var(--sw-text-5xl);
+
+  /* Radii */
+  --radius-xs: var(--sw-radius-xs);
+  --radius-sm: var(--sw-radius-sm);
+  --radius-md: var(--sw-radius-md);
+  --radius-lg: var(--sw-radius-lg);
+
+  /* Elevation */
+  --shadow-sm: var(--sw-shadow-sm);
+  --shadow-md: var(--sw-shadow-md);
+  --shadow-lg: var(--sw-shadow-lg);
+  --shadow-glow: var(--sw-glow-electric);
+
+  /* Motion */
+  --ease-out: var(--sw-ease-out);
+  --ease-in-out: var(--sw-ease-in-out);
+
+  /* Layout */
+  --container-site: var(--sw-container);
+  --container-narrow: var(--sw-container-narrow);
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+
+  html {
+    color-scheme: dark;
+    scroll-padding-top: calc(var(--sw-header-height) + 1rem);
+    transition: background-color var(--sw-duration-base) var(--sw-ease-out);
+    background: var(--sw-night-950);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--sw-night-900);
+    color: var(--sw-ink-50);
+    font-family: var(--sw-font-body);
+    font-size: var(--sw-text-base);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--sw-font-display);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  html[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  ::selection {
+    background: rgb(61 115 255 / 0.3);
+    color: var(--sw-ink-50);
+  }
+
+  /* One focus style everywhere: visible, on-brand, never removed. */
+  :focus-visible {
+    outline: 2px solid var(--sw-electric-400);
+    outline-offset: 2px;
+    border-radius: var(--sw-radius-xs);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* Glass panels for HUD surfaces floating over the 3D world. */
+  .glass {
+    background: var(--sw-glass);
+    backdrop-filter: blur(var(--sw-glass-blur)) saturate(1.2);
+    -webkit-backdrop-filter: blur(var(--sw-glass-blur)) saturate(1.2);
+  }
+
+  .glass-strong {
+    background: var(--sw-glass-strong);
+    backdrop-filter: blur(var(--sw-glass-blur)) saturate(1.2);
+    -webkit-backdrop-filter: blur(var(--sw-glass-blur)) saturate(1.2);
+  }
+
+  /* Faint blueprint grid used behind non-3D screens (loading, errors, 404). */
+  .bg-blueprint {
+    background-color: var(--sw-night-950);
+    background-image:
+      linear-gradient(var(--sw-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--sw-line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-position: center;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Condensed display type (Bricolage's width axis) for big editorial headlines. */
+  .display-tight {
+    font-stretch: 84%;
+    letter-spacing: -0.035em;
+  }
+
+  /* Pointer-following light and border (see landing/reveal.jsx Spotlight). */
+  .spotlight::before,
+  .spotlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 400ms var(--sw-ease-out);
+  }
+  .spotlight::before {
+    z-index: -1;
+    background: radial-gradient(
+      420px circle at var(--x, 50%) var(--y, 50%),
+      color-mix(in oklab, var(--tone) 14%, transparent),
+      transparent 65%
+    );
+  }
+  .spotlight::after {
+    padding: 1px;
+    background: radial-gradient(
+      240px circle at var(--x, 50%) var(--y, 50%),
+      color-mix(in oklab, var(--tone) 75%, transparent),
+      transparent 70%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  .spotlight:hover::before,
+  .spotlight:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Indeterminate progress bar (scan screen). */
+@keyframes sw-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+/*
+ * Landing hero entrance: the same fade, rise and un-blur as <Reveal>, but in
+ * CSS, so the headline paints with the first frame instead of waiting for
+ * JavaScript (the 3D city's code would otherwise hold it back by seconds).
+ */
+@keyframes sw-hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+    filter: blur(6px);
+  }
+}
+
+.sw-hero-in {
+  animation: sw-hero-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--sw-hero-delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sw-hero-in {
+    animation: none;
+  }
+}

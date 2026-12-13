@@ -1,0 +1,212 @@
+/* SiteWorld — Copyright (c) 2026 Alp Tuna <contact@alpt.me>. MIT License. */
+
+/*
+ * SiteWorld design tokens — the single source of truth for color, type,
+ * spacing, radii, elevation and motion. Components consume these through the
+ * Tailwind theme mapping in `app/globals.css`; the 3D layer reads the same
+ * values from `src/config/theme.ts` (kept in sync by `theme.test.ts`).
+ *
+ * Dark-first: the 3D world is a night city, so the dark values are the
+ * defaults below. Content pages also offer a light theme
+ * (`html[data-theme="light"]`, set before paint by the script in
+ * app/layout.jsx). The world view pins `data-theme="dark"` on its subtree, so
+ * the HUD over the city always uses the dark values.
+ */
+
+:root {
+  /* ── Night palette (surfaces) ─────────────────────────────────────────── */
+  --sw-night-950: #050a18; /* app canvas, behind the 3D world */
+  --sw-night-900: #08112a; /* page background */
+  --sw-night-850: #0c1733; /* raised surface */
+  --sw-night-800: #111e3f; /* elevated surface, inputs */
+  --sw-night-700: #1a2a52; /* hover surface */
+  --sw-night-600: #263a6b; /* strong border */
+
+  /* ── Ink (text) ───────────────────────────────────────────────────────── */
+  --sw-ink-50: #eef2ff; /* primary text — 16.9:1 on night-900 */
+  --sw-ink-200: #c3cdec; /* secondary text */
+  --sw-ink-400: #8a98c2; /* muted text — 6.6:1 on night-900 */
+  --sw-ink-500: #67769f; /* disabled / decorative only */
+
+  /* ── Signal colors ────────────────────────────────────────────────────── */
+  --sw-electric-300: #8fb3ff;
+  --sw-electric-400: #5b8fff;
+  --sw-electric-500: #3d73ff; /* primary */
+  --sw-electric-600: #2a58e0;
+
+  --sw-cyan-300: #8ff0f7;
+  --sw-cyan-400: #2fd8e8; /* secondary — data connections */
+  --sw-cyan-500: #14b6c8;
+
+  --sw-violet-300: #c2b3ff;
+  --sw-violet-400: #9a82ff; /* accent — used sparingly */
+  --sw-violet-500: #7a5cf0;
+
+  /* Sodium streetlight — the warm accent of the night city (landing, highlights). */
+  --sw-amber-300: #ffd59a;
+  --sw-amber-400: #ffb648;
+  --sw-amber-500: #f59a23;
+
+  /* ── Status (health encoding, shared with the 3D world) ───────────────── */
+  --sw-success: #35d695;
+  --sw-warning: #ffa043;
+  --sw-danger: #ff5470;
+  --sw-unknown: #67769f; /* "no data" is never shown as healthy */
+
+  /* ── Lines & glass ────────────────────────────────────────────────────── */
+  --sw-line: rgb(143 179 255 / 0.12);
+  --sw-line-strong: rgb(143 179 255 / 0.22);
+  --sw-glass: rgb(12 23 51 / 0.72);
+  --sw-glass-strong: rgb(8 17 42 / 0.88);
+  --sw-glass-blur: 14px;
+
+  /* ── Typography ───────────────────────────────────────────────────────── */
+  --sw-font-display: "Bricolage Grotesque Variable", "IBM Plex Sans", system-ui, sans-serif;
+  --sw-font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sw-font-data: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  /* Type scale — 1.25 (major third) from a 16px base. */
+  --sw-text-xs: 0.75rem; /* 12 */
+  --sw-text-sm: 0.875rem; /* 14 */
+  --sw-text-base: 1rem; /* 16 */
+  --sw-text-lg: 1.25rem; /* 20 */
+  --sw-text-xl: 1.5625rem; /* 25 */
+  --sw-text-2xl: 1.953rem; /* 31 */
+  --sw-text-3xl: 2.441rem; /* 39 */
+  --sw-text-4xl: 3.052rem; /* 49 */
+  --sw-text-5xl: 3.815rem; /* 61 */
+
+  /* ── Spacing (4px grid) ───────────────────────────────────────────────── */
+  --sw-space-1: 0.25rem;
+  --sw-space-2: 0.5rem;
+  --sw-space-3: 0.75rem;
+  --sw-space-4: 1rem;
+  --sw-space-6: 1.5rem;
+  --sw-space-8: 2rem;
+  --sw-space-12: 3rem;
+  --sw-space-16: 4rem;
+  --sw-space-24: 6rem;
+
+  /* ── Radii — scaled by hierarchy, not one radius for everything ───────── */
+  --sw-radius-xs: 4px; /* badges, chips */
+  --sw-radius-sm: 8px; /* inputs, buttons */
+  --sw-radius-md: 12px; /* panels */
+  --sw-radius-lg: 20px; /* floating HUD containers */
+
+  /* ── Elevation — blue-tinted, never neutral grey ──────────────────────── */
+  --sw-shadow-sm: 0 1px 2px rgb(2 6 20 / 0.5);
+  --sw-shadow-md: 0 8px 24px -8px rgb(2 6 20 / 0.7), 0 0 0 1px var(--sw-line);
+  --sw-shadow-lg: 0 24px 64px -16px rgb(2 6 20 / 0.85), 0 0 0 1px var(--sw-line);
+  --sw-glow-electric: 0 0 0 1px rgb(61 115 255 / 0.5), 0 0 24px -4px rgb(61 115 255 / 0.55);
+
+  /* ── Layout ───────────────────────────────────────────────────────────── */
+  --sw-container: 76rem;
+  --sw-container-narrow: 48rem;
+  --sw-header-height: 4rem;
+
+  /* ── Motion ───────────────────────────────────────────────────────────── */
+  --sw-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --sw-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --sw-duration-fast: 120ms;
+  --sw-duration-base: 220ms;
+  --sw-duration-slow: 480ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sw-duration-fast: 0ms;
+    --sw-duration-base: 0ms;
+    --sw-duration-slow: 0ms;
+  }
+}
+
+/* ── Light theme ─────────────────────────────────────────────────────────────
+ * Same token names, light values: surfaces flip to paper whites, ink to deep
+ * navy, and the signal colours darken so text in them keeps ≥ 4.5:1 on white.
+ */
+:root[data-theme="light"] {
+  --sw-night-950: #eef2f9;
+  --sw-night-900: #f7f9fd;
+  --sw-night-850: #ffffff;
+  --sw-night-800: #eef2fb;
+  --sw-night-700: #e2e8f6;
+  --sw-night-600: #c5d0ea;
+
+  --sw-ink-50: #0b1530; /* 17:1 on white */
+  --sw-ink-200: #33405f;
+  --sw-ink-400: #55638a; /* 6.1:1 on white */
+  --sw-ink-500: #7c89ab;
+
+  --sw-electric-300: #2349c4;
+  --sw-electric-400: #2f62f0;
+  --sw-electric-500: #2f62f0;
+  --sw-electric-600: #2349c4;
+
+  --sw-cyan-300: #08707d;
+  --sw-cyan-400: #0b8a99;
+  --sw-cyan-500: #08707d;
+
+  --sw-violet-300: #5b3fc4;
+  --sw-violet-400: #6d4fe0;
+  --sw-violet-500: #5b3fc4;
+
+  --sw-amber-300: #8a4b05;
+  --sw-amber-400: #a85a06; /* 4.9:1 on white */
+  --sw-amber-500: #c26a0a;
+
+  --sw-success: #0f8a5a;
+  --sw-warning: #b45f06;
+  --sw-danger: #d42c48;
+  --sw-unknown: #7c89ab;
+
+  --sw-line: rgb(30 50 110 / 0.1);
+  --sw-line-strong: rgb(30 50 110 / 0.18);
+  --sw-glass: rgb(255 255 255 / 0.72);
+  --sw-glass-strong: rgb(255 255 255 / 0.92);
+
+  --sw-shadow-sm: 0 1px 2px rgb(20 30 70 / 0.08);
+  --sw-shadow-md: 0 8px 24px -8px rgb(20 30 70 / 0.16), 0 0 0 1px var(--sw-line);
+  --sw-shadow-lg: 0 24px 64px -16px rgb(20 30 70 / 0.22), 0 0 0 1px var(--sw-line);
+  --sw-glow-electric: 0 0 0 1px rgb(47 98 240 / 0.45), 0 0 24px -6px rgb(47 98 240 / 0.4);
+}
+
+/* Subtrees that must stay dark (the 3D world and its HUD) re-declare the dark values. */
+:root[data-theme="light"] [data-theme="dark"] {
+  --sw-night-950: #050a18;
+  --sw-night-900: #08112a;
+  --sw-night-850: #0c1733;
+  --sw-night-800: #111e3f;
+  --sw-night-700: #1a2a52;
+  --sw-night-600: #263a6b;
+  --sw-ink-50: #eef2ff;
+  --sw-ink-200: #c3cdec;
+  --sw-ink-400: #8a98c2;
+  --sw-ink-500: #67769f;
+  --sw-electric-300: #8fb3ff;
+  --sw-electric-400: #5b8fff;
+  --sw-electric-500: #3d73ff;
+  --sw-electric-600: #2a58e0;
+  --sw-cyan-300: #8ff0f7;
+  --sw-cyan-400: #2fd8e8;
+  --sw-cyan-500: #14b6c8;
+  --sw-violet-300: #c2b3ff;
+  --sw-violet-400: #9a82ff;
+  --sw-violet-500: #7a5cf0;
+  --sw-amber-300: #ffd59a;
+  --sw-amber-400: #ffb648;
+  --sw-amber-500: #f59a23;
+  --sw-success: #35d695;
+  --sw-warning: #ffa043;
+  --sw-danger: #ff5470;
+  --sw-unknown: #67769f;
+  --sw-line: rgb(143 179 255 / 0.12);
+  --sw-line-strong: rgb(143 179 255 / 0.22);
+  --sw-glass: rgb(12 23 51 / 0.72);
+  --sw-glass-strong: rgb(8 17 42 / 0.88);
+  --sw-shadow-sm: 0 1px 2px rgb(2 6 20 / 0.5);
+  --sw-shadow-md: 0 8px 24px -8px rgb(2 6 20 / 0.7), 0 0 0 1px var(--sw-line);
+  --sw-shadow-lg: 0 24px 64px -16px rgb(2 6 20 / 0.85), 0 0 0 1px var(--sw-line);
+  --sw-glow-electric: 0 0 0 1px rgb(61 115 255 / 0.5), 0 0 24px -4px rgb(61 115 255 / 0.55);
+  color-scheme: dark;
+  color: var(--sw-ink-50);
+}

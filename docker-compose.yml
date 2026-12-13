@@ -1,0 +1,45 @@
+# Public demo: `docker compose up -d` (app only), or with the Cloudflare
+# tunnel and the R2 backup: `docker compose --profile tunnel --profile backup up -d`.
+# Settings live in deploy/siteworld.env (copy deploy/siteworld.env.example).
+services:
+  app:
+    image: ${SITEWORLD_IMAGE:-siteworld:latest}
+    build:
+      context: .
+      args:
+        # Read from ./.env next to this file (see docs/DEPLOY.md); baked into the build.
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-}
+    restart: unless-stopped
+    env_file: deploy/siteworld.env
+    volumes:
+      - siteworld-data:/data
+    # Chromium needs more shared memory than Docker's 64 MB default.
+    shm_size: 1gb
+    # Without the tunnel, reach the app on the host's localhost only.
+    ports:
+      - "127.0.0.1:3000:3000"
+    mem_limit: 4g
+
+  # Cloudflare Tunnel: public HTTPS without opening any port on the server.
+  tunnel:
+    profiles: [tunnel]
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    env_file: deploy/siteworld.env
+    depends_on: [app]
+
+  # Continuous SQLite backup to Cloudflare R2 (or any S3-compatible bucket).
+  backup:
+    profiles: [backup]
+    image: litestream/litestream:0.3.13
+    restart: unless-stopped
+    command: replicate
+    env_file: deploy/siteworld.env
+    volumes:
+      - siteworld-data:/data
+      - ./deploy/litestream.yml:/etc/litestream.yml:ro
+    depends_on: [app]
+
+volumes:
+  siteworld-data:

@@ -1,0 +1,13 @@
+# Streams every change of the SQLite database to an S3-compatible bucket
+# (Cloudflare R2: 10 GB free). Screenshots are not backed up — they expire
+# with their scans anyway. Restore: see docs/DEPLOY.md.
+dbs:
+  - path: /data/siteworld.db
+    replicas:
+      - type: s3
+        bucket: ${LITESTREAM_BUCKET}
+        path: siteworld
+        endpoint: ${LITESTREAM_ENDPOINT}
+        access-key-id: ${LITESTREAM_ACCESS_KEY_ID}
+        secret-access-key: ${LITESTREAM_SECRET_ACCESS_KEY}
+        retention: 168h
