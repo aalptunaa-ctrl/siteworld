@@ -1,6 +1,6 @@
 /* SiteWorld — Copyright (c) 2026 Alp Tuna <contact@alpt.me>. AGPL-3.0-only. */
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import { adminConfig, safeEqual, SESSION_COOKIE, verifySession } from "@/server/admin/auth.js";
 import { scanStats } from "@/server/admin/stats.js";
 import { serverEnv } from "@/server/env.js";
+import { requestInfo } from "@/server/http/request-info.js";
 
 /**
  * The operator's stats page (Turkish, for one reader): which sites were
@@ -34,7 +35,24 @@ async function Ops({ params, searchParams }) {
     const { e } = await searchParams;
     return <SignIn action={action} error={e} />;
   }
-  return <Dashboard action={action} stats={scanStats()} />;
+  // what this very request carries, so the operator can see which location fields arrive
+  const here = requestInfo({ headers: await headers() });
+  return <Dashboard action={action} stats={scanStats()} here={here} />;
+}
+
+const countryName = new Intl.DisplayNames(["tr"], { type: "region" });
+/** "🇹🇷 Türkiye · İstanbul" from a country code and an optional city. */
+function place(country, city, region) {
+  if (!country) return null;
+  const flag = /^[A-Z]{2}$/.test(country)
+    ? String.fromCodePoint(...[...country].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65))
+    : "";
+  let name = country === "T1" ? "Tor ağı" : country;
+  try {
+    if (country !== "T1") name = countryName.of(country) ?? country;
+  } catch {}
+  const local = city ?? region;
+  return `${flag} ${name}${local ? ` · ${local}` : ""}`.trim();
 }
 
 // ── Sign in ────────────────────────────────────────────────────────────────
@@ -100,7 +118,7 @@ const statusLabel = {
 };
 const duration = (s) => (s === null ? "—" : s < 60 ? `${s} sn` : `${Math.floor(s / 60)} dk ${s % 60} sn`);
 
-function Dashboard({ action, stats }) {
+function Dashboard({ action, stats, here }) {
   const featured = new Set(serverEnv().SITEWORLD_FEATURED_SCANS);
   const retention = serverEnv().SITEWORLD_RETENTION_DAYS;
   const maxDay = Math.max(1, ...stats.days.map(([, n]) => n));
@@ -115,7 +133,11 @@ function Dashboard({ action, stats }) {
             {retention > 0
               ? `Taramalar ${retention} gün saklanır, örnek şehirler hiç silinmez.`
               : "Taramalar silinmeden saklanıyor."}{" "}
-            Tarayıcı bilgisi bu özellik eklendikten sonra başlatılan taramalarda var.
+            Tarayıcı ve konum bilgisi bu özellik eklendikten sonra başlatılan taramalarda var.
+          </p>
+          <p className="mt-1 text-xs text-ink-500">
+            Şu anki bağlantınızdan gelen konum: {place(here.country, here.city, here.region) ?? "yok"}
+            {here.country && !here.city && " (şehir için Cloudflare'de “Add visitor location headers” açılmalı)"}
           </p>
         </div>
         <form method="post" action={action}>
@@ -138,8 +160,8 @@ function Dashboard({ action, stats }) {
         <Stat label="Başarısız" value={stats.byStatus.failed ?? 0} tone="text-danger" />
       </section>
 
-      <section className="mt-6 grid gap-3 lg:grid-cols-3">
-        <Panel title="Son 14 gün" className="lg:col-span-1">
+      <section className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <Panel title="Son 14 gün">
           <ol className="flex h-32 items-end gap-1" aria-label="Günlük tarama sayısı">
             {stats.days.map(([day, n]) => (
               <li key={day} className="flex flex-1 flex-col items-center gap-1" title={`${day}: ${n}`}>
@@ -159,12 +181,18 @@ function Dashboard({ action, stats }) {
         <Panel title="Tarayıcılar">
           <Ranking rows={stats.topBrowsers} empty="Henüz tarayıcı bilgisi olan tarama yok." />
         </Panel>
+        <Panel title="Ülkeler">
+          <Ranking
+            rows={stats.topCountries.map(([code, n]) => [place(code), n])}
+            empty="Henüz konum bilgisi olan tarama yok."
+          />
+        </Panel>
       </section>
 
       <section className="mt-6 overflow-hidden rounded-md border border-line bg-night-850">
         <h2 className="border-b border-line px-4 py-3 text-sm font-semibold">Tüm taramalar ({stats.total})</h2>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] text-left text-sm">
+          <table className="w-full min-w-[1020px] text-left text-sm">
             <thead className="font-mono text-[11px] tracking-wider text-ink-400 uppercase">
               <tr className="border-b border-line">
                 <th className="px-4 py-2 font-normal">Zaman</th>
@@ -172,6 +200,7 @@ function Dashboard({ action, stats }) {
                 <th className="px-4 py-2 font-normal">Durum</th>
                 <th className="px-4 py-2 text-right font-normal">Sayfa</th>
                 <th className="px-4 py-2 text-right font-normal">Süre</th>
+                <th className="px-4 py-2 font-normal">Konum</th>
                 <th className="px-4 py-2 font-normal">Tarayıcı · sistem · cihaz</th>
               </tr>
             </thead>
@@ -208,6 +237,12 @@ function Dashboard({ action, stats }) {
                     <td className="px-4 py-2.5 text-right font-mono text-xs whitespace-nowrap text-ink-200">
                       {duration(s.seconds)}
                     </td>
+                    <td className="px-4 py-2.5 text-xs whitespace-nowrap text-ink-200">
+                      {place(s.country, s.city, s.region) ?? <span className="text-ink-500">—</span>}
+                      {s.city && s.region && s.region.localeCompare(s.city, "tr", { sensitivity: "base" }) !== 0 && (
+                        <p className="text-[11px] text-ink-500">{s.region}</p>
+                      )}
+                    </td>
                     <td className="px-4 py-2.5">
                       {s.userAgent ? (
                         <details>
@@ -215,7 +250,21 @@ function Dashboard({ action, stats }) {
                             {s.agent.browser} · {s.agent.os} · {s.agent.device}
                             {s.agent.bot && <span className="ml-1 text-warning">(otomatik)</span>}
                           </summary>
-                          <p className="mt-1 max-w-[340px] font-mono text-[11px] break-all text-ink-400">{s.userAgent}</p>
+                          <dl className="mt-1.5 grid max-w-[360px] grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[11px]">
+                            {[
+                              ["Dil", s.language],
+                              ["Saat dilimi", s.timezone],
+                              ["Geldiği sayfa", s.referrer],
+                              ["User agent", s.userAgent],
+                            ]
+                              .filter(([, v]) => v)
+                              .map(([k, v]) => (
+                                <div key={k} className="contents">
+                                  <dt className="text-ink-500">{k}</dt>
+                                  <dd className="font-mono break-all text-ink-400">{v}</dd>
+                                </div>
+                              ))}
+                          </dl>
                         </details>
                       ) : (
                         <span className="text-xs text-ink-500">kayıt yok</span>

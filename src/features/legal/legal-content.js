@@ -90,7 +90,7 @@ export const legalDocs = {
           h: "What is stored",
           p: [
             "The address you scan and what the scan finds on that public site: its pages, links, findings, measurements and screenshots of its public pages.",
-            "With each scan, the browser description your device sends with every request (its user agent, such as \"Chrome on macOS\"). Only the operator sees it, to understand which browsers use the demo. It is never shown publicly and never stored with your address.",
+            "With each scan: the browser description and language your device sends with every request (its user agent, such as \"Chrome on macOS\"), the page you started it from, and the approximate location our network provider, Cloudflare, derives from your connection (country, and city when available). Only the operator sees this, to understand who uses the demo. It is never shown publicly and never stored with your address.",
             "This is kept for {days} days, then deleted automatically.",
           ],
         },
@@ -137,7 +137,7 @@ export const legalDocs = {
           h: "Neler saklanır",
           p: [
             "Taradığınız adres ve taramanın o açık sitede bulduğu şeyler: sayfaları, linkleri, bulguları, ölçümleri ve herkese açık sayfalarının ekran görüntüleri.",
-            "Her taramayla birlikte, cihazınızın her istekte gönderdiği tarayıcı tanımı (user agent; örneğin \"macOS'ta Chrome\"). Bunu yalnızca site yöneticisi, demoyu hangi tarayıcıların kullandığını anlamak için görür. Hiçbir yerde herkese açık gösterilmez ve adresinizle birlikte saklanmaz.",
+            "Her taramayla birlikte: cihazınızın her istekte gönderdiği tarayıcı tanımı ve dil (user agent; örneğin \"macOS'ta Chrome\"), taramayı başlattığınız sayfa ve ağ sağlayıcımız Cloudflare'in bağlantınızdan çıkardığı yaklaşık konum (ülke ve varsa şehir). Bunları yalnızca site yöneticisi, demoyu kimlerin kullandığını anlamak için görür. Hiçbir yerde herkese açık gösterilmez ve adresinizle birlikte saklanmaz.",
             "Bunlar {days} gün saklanır, sonra otomatik silinir.",
           ],
         },

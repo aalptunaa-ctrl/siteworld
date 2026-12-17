@@ -37,14 +37,26 @@ export function createScan(db, { projectId, requestedUrl, limits }) {
 }
 
 /**
- * Notes which browser started a scan, for the operator's stats page. Kept in
- * its own table so it never reaches the public scan API; deleted with the scan.
+ * Notes who started a scan, for the operator's stats page: browser, language,
+ * approximate location and the page it came from (see http/request-info.js),
+ * never the address. Kept in its own table so it never reaches the public
+ * scan API; deleted with the scan.
  */
-export function recordScanRequest(db, scanId, userAgent) {
-  const ua = typeof userAgent === "string" ? userAgent.slice(0, 512) : null;
-  db.prepare("INSERT OR IGNORE INTO scan_requests (scan_id, user_agent, created_at) VALUES (?, ?, ?)").run(
+export function recordScanRequest(db, scanId, info = {}) {
+  const str = (v, max) => (typeof v === "string" && v ? v.slice(0, max) : null);
+  db.prepare(
+    `INSERT OR IGNORE INTO scan_requests
+       (scan_id, user_agent, country, region, city, timezone, language, referrer, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).run(
     scanId,
-    ua || null,
+    str(info.userAgent, 512),
+    str(info.country, 2),
+    str(info.region, 120),
+    str(info.city, 120),
+    str(info.timezone, 64),
+    str(info.language, 35),
+    str(info.referrer, 300),
     now(),
   );
 }

@@ -242,4 +242,12 @@ export const migrations = [
     created_at TEXT NOT NULL
   );
   `,
+  /* 8 — stats page: language, approximate location (Cloudflare) and the page a scan was started from */ `
+  ALTER TABLE scan_requests ADD COLUMN country TEXT;
+  ALTER TABLE scan_requests ADD COLUMN region TEXT;
+  ALTER TABLE scan_requests ADD COLUMN city TEXT;
+  ALTER TABLE scan_requests ADD COLUMN timezone TEXT;
+  ALTER TABLE scan_requests ADD COLUMN language TEXT;
+  ALTER TABLE scan_requests ADD COLUMN referrer TEXT;
+  `,
 ];

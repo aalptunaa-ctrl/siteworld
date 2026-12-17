@@ -6,6 +6,7 @@ import { DEFAULT_LIMITS } from "../crawler/crawl.js";
 import { openDatabase } from "../db/index.js";
 import { createScan, recordScanRequest, upsertProject } from "../db/scan-repository.js";
 import { resetServerEnv, serverEnv } from "../env.js";
+import { requestInfo } from "../http/request-info.js";
 import { purgeOldScans } from "../maintenance/retention.js";
 
 import {
@@ -142,7 +143,7 @@ describe("scan stats", () => {
     const add = (host, ua, createdAt) => {
       const project = upsertProject(db, { host, rootUrl: `https://${host}/` });
       const scan = createScan(db, { projectId: project.id, requestedUrl: `https://${host}/`, limits: DEFAULT_LIMITS });
-      recordScanRequest(db, scan.id, ua);
+      recordScanRequest(db, scan.id, { userAgent: ua, country: "TR", city: "Istanbul", language: "tr-TR" });
       db.prepare("UPDATE scans SET created_at = ?, status = 'completed' WHERE id = ?").run(createdAt, scan.id);
       return scan.id;
     };
@@ -159,6 +160,8 @@ describe("scan stats", () => {
     expect(stats.uniqueHosts).toBe(2);
     expect(stats.topHosts[0]).toEqual(["example.org", 2]);
     expect(stats.topBrowsers[0]).toEqual(["Chrome · macOS", 2]);
+    expect(stats.topCountries).toEqual([["TR", 3]]);
+    expect(stats.scans[0]).toMatchObject({ country: "TR", city: "Istanbul", language: "tr-TR" });
     expect(stats.days).toHaveLength(14);
     expect(stats.scans.find((s) => s.id === old).userAgent).toHaveLength(512); // capped
 
@@ -169,5 +172,42 @@ describe("scan stats", () => {
     purgeOldScans(db, { root: "/nonexistent-sw-test", retentionDays: 7, nowMs: now });
     expect(db.prepare("SELECT COUNT(*) AS n FROM scan_requests WHERE scan_id = ?").get(old).n).toBe(0);
     expect(scanStats({ db, nowMs: now }).total).toBe(2);
+  });
+});
+
+describe("visitor details from a request", () => {
+  const req = (headers) => ({ headers: new Headers(headers) });
+  const full = {
+    "user-agent": "Mozilla/5.0 (Macintosh) Chrome/131.0",
+    "accept-language": "tr-TR,tr;q=0.9,en;q=0.8",
+    referer: "https://siteworld.alpt.me/scan?x=secret#y",
+    "cf-ipcountry": "tr",
+    "cf-ipcity": Buffer.from("İstanbul", "utf8").toString("latin1"),
+    "cf-region": "Istanbul",
+    "cf-timezone": "Europe/Istanbul",
+    "x-forwarded-for": "203.0.113.9",
+  };
+
+  it("takes location only behind Cloudflare, and never the address", () => {
+    const info = requestInfo(req(full), "cloudflare");
+    expect(info).toEqual({
+      userAgent: "Mozilla/5.0 (Macintosh) Chrome/131.0",
+      country: "TR",
+      region: "Istanbul",
+      city: "İstanbul",
+      timezone: "Europe/Istanbul",
+      language: "tr-TR",
+      referrer: "siteworld.alpt.me/scan", // no query or fragment
+    });
+    expect(JSON.stringify(info)).not.toContain("203.0.113");
+    // without Cloudflare in front, location headers could be forged: ignored
+    expect(requestInfo(req(full), "forwarded")).toMatchObject({ country: null, city: null, region: null, timezone: null });
+  });
+
+  it("drops unknown countries and junk", () => {
+    expect(requestInfo(req({ "cf-ipcountry": "XX" }), "cloudflare").country).toBeNull();
+    expect(requestInfo(req({ "cf-ipcountry": "T1" }), "cloudflare").country).toBe("T1");
+    expect(requestInfo(req({ referer: "not a url" }), "cloudflare").referrer).toBeNull();
+    expect(requestInfo(req({}), "cloudflare")).toMatchObject({ userAgent: null, language: null });
   });
 });

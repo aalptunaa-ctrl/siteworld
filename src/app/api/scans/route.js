@@ -4,6 +4,7 @@ import { connection } from "next/server";
 
 import { AppError } from "@/lib/errors.js";
 import { clientIp } from "@/server/http/client-ip.js";
+import { requestInfo } from "@/server/http/request-info.js";
 import { assertSameOrigin, handle, ok, rateLimit } from "@/server/http/respond.js";
 import { recentScans, startScan } from "@/server/services/scan-service.js";
 
@@ -29,7 +30,5 @@ export const POST = handle(async (request) => {
   const body = await request.json().catch(() => {
     throw new AppError("bad_request", "Send a JSON body.", { status: 400 });
   });
-  return ok(await startScan(body, { ip: clientIp(request), userAgent: request.headers.get("user-agent") }), {
-    status: 201,
-  });
+  return ok(await startScan(body, { ip: clientIp(request), visitor: requestInfo(request) }), { status: 201 });
 });

@@ -46,11 +46,12 @@ export const startScanInput = z.object({
 /**
  * Validate, apply the demo rules, check the network target, create the scan
  * and queue its crawl. `ip` is the visitor's address (quota), never stored;
- * `userAgent` is kept with the scan for the operator's stats page.
+ * `visitor` (browser, language, approximate location) is kept with the scan
+ * for the operator's stats page.
  */
 export async function startScan(
   input,
-  { db = getDb(), runner = ensureRunner, ip = "local", userAgent = null, verifyBot = verifyTurnstile } = {},
+  { db = getDb(), runner = ensureRunner, ip = "local", visitor = {}, verifyBot = verifyTurnstile } = {},
 ) {
   const { url, limits, turnstileToken } = startScanInput.parse(input);
   assertAcceptingScans(db);
@@ -90,7 +91,7 @@ export async function startScan(
     limits: capLimits({ ...DEFAULT_LIMITS, ...limits }),
   });
   recordScanStart(db, ip);
-  recordScanRequest(db, scan.id, userAgent);
+  recordScanRequest(db, scan.id, visitor);
   enqueueJob(db, { type: "scan.crawl", payload: { scanId: scan.id }, dedupeKey: `scan:${scan.id}` });
   addEvent(db, scan.id, "scan.queued", { url });
   runner();

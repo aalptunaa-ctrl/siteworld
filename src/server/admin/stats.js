@@ -46,7 +46,7 @@ export function scanStats({ db = getDb(), nowMs = Date.now() } = {}) {
   const rows = db
     .prepare(
       `SELECT s.id, s.status, s.requested_url, s.crawled, s.failed, s.error, s.created_at, s.started_at, s.completed_at,
-              p.host, r.user_agent
+              p.host, r.user_agent, r.country, r.region, r.city, r.timezone, r.language, r.referrer
          FROM scans s
          JOIN projects p ON p.id = s.project_id
          LEFT JOIN scan_requests r ON r.scan_id = s.id
@@ -69,6 +69,12 @@ export function scanStats({ db = getDb(), nowMs = Date.now() } = {}) {
         : null,
     userAgent: r.user_agent,
     agent: describeUserAgent(r.user_agent),
+    country: r.country,
+    region: r.region,
+    city: r.city,
+    timezone: r.timezone,
+    language: r.language,
+    referrer: r.referrer,
   }));
 
   const since = (ms) => scans.filter((s) => nowMs - Date.parse(s.createdAt) < ms).length;
@@ -85,6 +91,10 @@ export function scanStats({ db = getDb(), nowMs = Date.now() } = {}) {
     browserCounts.set(key, (browserCounts.get(key) ?? 0) + 1);
   }
   const topBrowsers = [...browserCounts].sort((a, b) => b[1] - a[1]).slice(0, 8);
+
+  const countryCounts = new Map();
+  for (const s of scans.filter((x) => x.country)) countryCounts.set(s.country, (countryCounts.get(s.country) ?? 0) + 1);
+  const topCountries = [...countryCounts].sort((a, b) => b[1] - a[1]).slice(0, 8);
 
   // the last 14 days, oldest first, including empty days
   const days = [];
@@ -103,6 +113,7 @@ export function scanStats({ db = getDb(), nowMs = Date.now() } = {}) {
     byStatus,
     topHosts,
     topBrowsers,
+    topCountries,
     days,
     oldest: scans.at(-1)?.createdAt ?? null,
     scans,
