@@ -36,6 +36,19 @@ export function createScan(db, { projectId, requestedUrl, limits }) {
   return getScan(db, id);
 }
 
+/**
+ * Notes which browser started a scan, for the operator's stats page. Kept in
+ * its own table so it never reaches the public scan API; deleted with the scan.
+ */
+export function recordScanRequest(db, scanId, userAgent) {
+  const ua = typeof userAgent === "string" ? userAgent.slice(0, 512) : null;
+  db.prepare("INSERT OR IGNORE INTO scan_requests (scan_id, user_agent, created_at) VALUES (?, ?, ?)").run(
+    scanId,
+    ua || null,
+    now(),
+  );
+}
+
 export function getScan(db, id) {
   const row = db
     .prepare("SELECT s.*, p.host FROM scans s JOIN projects p ON p.id = s.project_id WHERE s.id = ?")

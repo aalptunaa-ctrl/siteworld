@@ -66,6 +66,14 @@ const schema = z.object({
         .filter((id) => /^scn_[\w-]{6,40}$/.test(id))
         .slice(0, 6),
     ),
+  // ── Operator stats page (all three set = enabled) ─────────────────────────
+  /** Secret path segment: the page lives at /ops/<this>. Random, at least 24 characters. */
+  // Validated in server/admin/auth.js: a malformed value turns the page off, not the app.
+  SITEWORLD_ADMIN_PATH: z.string().optional(),
+  /** scrypt hash of the password, from `node scripts/admin-setup.mjs` (never the password itself). */
+  SITEWORLD_ADMIN_PASSWORD_HASH: z.string().optional(),
+  /** Key that signs the session cookie. Random, at least 32 characters. */
+  SITEWORLD_ADMIN_SECRET: z.string().optional(),
   /** Cloudflare Turnstile: both set = a challenge before every scan. */
   TURNSTILE_SITE_KEY: z.string().optional(),
   TURNSTILE_SECRET_KEY: z.string().optional(),

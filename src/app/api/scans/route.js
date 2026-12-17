@@ -29,5 +29,7 @@ export const POST = handle(async (request) => {
   const body = await request.json().catch(() => {
     throw new AppError("bad_request", "Send a JSON body.", { status: 400 });
   });
-  return ok(await startScan(body, { ip: clientIp(request) }), { status: 201 });
+  return ok(await startScan(body, { ip: clientIp(request), userAgent: request.headers.get("user-agent") }), {
+    status: 201,
+  });
 });

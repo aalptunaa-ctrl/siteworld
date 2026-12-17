@@ -235,4 +235,11 @@ export const migrations = [
   CREATE INDEX demo_scan_log_time ON demo_scan_log(created_at);
   CREATE INDEX scans_created ON scans(created_at);
   `,
+  /* 7 — the operator's stats page: the browser that started each scan (its user agent, never its address); deleted with the scan */ `
+  CREATE TABLE scan_requests (
+    scan_id TEXT PRIMARY KEY REFERENCES scans(id) ON DELETE CASCADE,
+    user_agent TEXT,
+    created_at TEXT NOT NULL
+  );
+  `,
 ];
