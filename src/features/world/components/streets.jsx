@@ -9,6 +9,7 @@ import { palette } from "@/config/theme";
 
 import { useUiStore } from "@/stores/ui-store";
 
+import { squareSpot } from "../engine/plaza.js";
 import { SIDEWALK } from "../engine/street-layout.js";
 import { useWorldData } from "../world-context";
 
@@ -34,7 +35,7 @@ export function Streets() {
   );
   const plazaRadius = world.plaza?.radius ?? 1;
   const plazaMaterial = useMemo(() => withEnv(createPlazaMaterial(plazaRadius)), [plazaRadius]);
-  const day = useUiStore((s) => s.timeOfDay === "day");
+  const day = useUiStore((s) => s.isDay);
   const underground = useUiStore((s) => s.layers.underground);
   useEffect(() => {
     sidewalkMaterial.color.set(day ? "#c9cfd6" : palette.night700);
@@ -63,7 +64,14 @@ export function Streets() {
           <circleGeometry args={[world.plaza.radius, 96]} />
         </mesh>
       ) : null}
-      {world.parks?.length ? <Parks parks={world.parks} day={day} underground={underground} /> : null}
+      {world.parks?.length ? (
+        <Parks
+          parks={world.parks}
+          day={day}
+          underground={underground}
+          fountainPark={world.plaza ? null : squareSpot(world)?.parkIndex}
+        />
+      ) : null}
       <StreetLamps />
     </group>
   );
@@ -322,7 +330,7 @@ function createLightPoolMaterial() {
  * Park blocks of the metropolis: city blocks no district needed (the city's
  * real spare capacity), drawn as a lawn with rows of trees.
  */
-function Parks({ parks, day, underground }) {
+function Parks({ parks, day, underground, fountainPark = null }) {
   const trees = useRef(null);
   const lawns = useRef(null);
   const treeCount = parks.length * 9;
@@ -340,13 +348,14 @@ function Parks({ parks, day, underground }) {
       for (let k = 0; k < 9; k++) {
         const x = park.center[0] + ((k % 3) - 1) * (park.size / 3.4);
         const z = park.center[1] + (Math.floor(k / 3) - 1) * (park.size / 3.4);
-        const h = 1.6 + ((i * 7 + k * 3) % 5) * 0.25;
+        // The middle tree of the fountain's park makes way for it.
+        const h = i === fountainPark && k === 4 ? 0.0001 : 1.6 + ((i * 7 + k * 3) % 5) * 0.25;
         trees.current?.setMatrixAt(
           i * 9 + k,
           m.compose(
             new THREE.Vector3(x, h / 2 + 0.16, z),
             new THREE.Quaternion(),
-            new THREE.Vector3(1.5, h, 1.5),
+            new THREE.Vector3(h < 0.01 ? 0.0001 : 1.5, h, h < 0.01 ? 0.0001 : 1.5),
           ),
         );
       }
@@ -356,7 +365,7 @@ function Parks({ parks, day, underground }) {
       ref.current.instanceMatrix.needsUpdate = true;
       ref.current.computeBoundingSphere();
     }
-  }, [parks]);
+  }, [parks, fountainPark]);
   return (
     <group>
       <instancedMesh ref={lawns} args={[undefined, undefined, parks.length]} raycast={() => null}>

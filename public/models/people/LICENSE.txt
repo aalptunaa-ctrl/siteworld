@@ -1,0 +1,11 @@
+People models (woman-*.glb, man-*.glb)
+
+From the "Ultimate Modular Women Pack" and "Ultimate Modular Men Pack" by Quaternius
+https://quaternius.com/packs/ultimatemodularwomen.html
+https://quaternius.com/packs/ultimatemodularcharacters.html
+
+License: CC0 1.0 Universal (public domain dedication)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Changes for SiteWorld: kept only the Walk, Run and Idle animations, merged each
+figure into one mesh with its colors stored per vertex, and quantized it.

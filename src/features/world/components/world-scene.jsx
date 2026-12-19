@@ -22,10 +22,22 @@ import {
 import { Beacons, CityGround, ContactShadows, Districts, Particles } from "./city-ground";
 import { EnvironmentController, envUniforms } from "./environment";
 import { BuildingInterior } from "../explorer/building-interior";
+import { Smoke, SquareDecor } from "./city-life";
+import { Pedestrians, PeopleLights } from "./people";
 import { Roads } from "./roads";
 import { SkyDome } from "./sky-dome";
 import { Streets } from "./streets";
 import { WalkControls } from "./walk-controls";
+
+/**
+ * How many people walk the streets, and how many of the nearest get a figure,
+ * by render quality. The landing preview has none (it would load the models).
+ */
+function crowdSize(preset) {
+  if (!preset.windows) return { max: 60, figures: 20 };
+  if (!preset.shadows) return { max: 120, figures: 40 };
+  return preset.shadowMapSize > 1024 ? { max: 240, figures: 80 } : { max: 170, figures: 60 };
+}
 
 /**
  * The city — or, in interior view, the inside of one page's house.
@@ -36,7 +48,7 @@ export function WorldScene({ variant = "full", preset, heroDay = false }) {
   const { world } = useWorldData();
   const viewMode = useWorldStore((s) => s.viewMode);
   const layers = useUiStore((s) => s.layers);
-  const day = useUiStore((s) => s.timeOfDay === "day");
+  const day = useUiStore((s) => s.isDay);
   const hero = variant === "hero";
   const view = hero ? "orbit" : viewMode;
   // The landing hero is a plain preview; data layers belong to the explorer.
@@ -76,6 +88,10 @@ export function WorldScene({ variant = "full", preset, heroDay = false }) {
       {show.underground ? <Underground /> : null}
       {show.pulses ? <FlowPackets kind="pulses" /> : null}
       {show.traffic && world.hasTraffic ? <FlowPackets kind="traffic" /> : null}
+      {street && !hero ? <PeopleLights /> : null}
+      {street && !hero ? <Pedestrians {...crowdSize(preset)} /> : null}
+      {street && !hero ? <SquareDecor /> : null}
+      {hero ? null : <Smoke />}
       <Beacons />
       {day || heroDay ? null : (
         <Particles count={hero ? Math.round(preset.particleCount * 0.6) : preset.particleCount} />

@@ -106,6 +106,10 @@ export function Legend() {
         {layers.roads ? (
           <SymbolKey className="h-1 bg-danger" label="Barrier — link to a page that returns an error" />
         ) : null}
+        <SymbolKey
+          className="size-2.5 rounded-full bg-ink-400/70 blur-[1px]"
+          label="Smoke — the page itself returns an error"
+        />
         {world.outskirts ? (
           <SymbolKey className="bg-[#16406a]" label="Island across the canal — pages nothing links to" />
         ) : null}

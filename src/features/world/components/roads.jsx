@@ -83,7 +83,7 @@ export function Roads() {
   }, [material, reducedMotion]);
 
   // Additive glow vanishes on a daylight ground; blend normally by day.
-  const day = useUiStore((s) => s.timeOfDay === "day");
+  const day = useUiStore((s) => s.isDay);
   useEffect(() => {
     material.blending = day ? THREE.NormalBlending : THREE.AdditiveBlending;
     material.needsUpdate = true;

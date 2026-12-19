@@ -35,6 +35,8 @@ const initialState = {
   viewMode: /** @type {"orbit" | "walk" | "interior"} */ ("orbit"),
   /** Where walk mode starts: { x, z, yaw }. Set by startWalk / exitInterior. */
   walkSpawn: null,
+  /** Walk camera: "third" shows the walker's own figure from behind, "first" is eye level. */
+  walkView: /** @type {"third" | "first"} */ ("third"),
   interiorPageId: null,
   selectedRoomId: null,
   /** Building interior: active floor index, content/analysis mode, item open in the inspector. */
@@ -122,6 +124,7 @@ export const useWorldStore = create((set, get) => ({
       currentStreet: null,
       cameraCommand: command({ type: "fit" }),
     }),
+  toggleWalkView: () => set((s) => ({ walkView: s.walkView === "third" ? "first" : "third" })),
   setNearDoor: (pageId) => {
     if (get().nearDoorPageId !== pageId) set({ nearDoorPageId: pageId });
   },

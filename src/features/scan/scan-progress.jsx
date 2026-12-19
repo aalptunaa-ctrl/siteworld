@@ -31,11 +31,13 @@ import { z } from "zod";
 import { AnalysisSummary } from "./analysis-summary";
 import { FeaturedScans } from "./featured-scans";
 import { FindingsExplorer } from "./findings-explorer";
+import { ScanSkyline } from "./scan-skyline";
 import { formatDateTime, stageSteps, statusLabel, statusTone } from "./scan-labels.js";
 import { plural, useT } from "@/i18n/ui";
 
 const TERMINAL = new Set(["completed", "failed", "cancelled"]);
 const MAX_LOG = 40;
+const MAX_BUILT = 900;
 
 /**
  * Live scan screen. State comes from the API; live updates come from the
@@ -52,6 +54,8 @@ export function ScanProgress({ scanId }) {
     refetchInterval: (query) => (query.state.data?.status === "queued" ? 10_000 : false),
   });
   const [log, setLog] = useState([]);
+  /** Pages read so far, in order, for the skyline (the stream replays them after a reload). */
+  const [built, setBuilt] = useState([]);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState(null);
   const refetchTimer = useRef(null);
@@ -63,6 +67,26 @@ export function ScanProgress({ scanId }) {
       if (event.type.startsWith("page.") || event.type === "scan.limit" || event.type.startsWith("scan.")) {
         if (event.type !== "scan.progress")
           setLog((l) => [event, ...l.filter((x) => x.seq !== event.seq)].slice(0, MAX_LOG));
+      }
+      const page = event.payload;
+      if (
+        (event.type === "page.scanned" && page?.reason !== "not an HTML page") ||
+        event.type === "page.failed"
+      ) {
+        setBuilt((b) =>
+          b.some((x) => x.seq === event.seq)
+            ? b
+            : [
+                ...b,
+                {
+                  seq: event.seq,
+                  failed: event.type === "page.failed",
+                  links: page?.links ?? 0,
+                  depth: page?.depth ?? null,
+                  at: performance.now(),
+                },
+              ].slice(-MAX_BUILT),
+        );
       }
       // Coalesce refetches: at most one every 600 ms.
       if (!refetchTimer.current) {
@@ -164,6 +188,8 @@ export function ScanProgress({ scanId }) {
                 : null}
           </p>
         </div>
+
+        {running || built.length > 0 ? <ScanSkyline pages={built} running={running} /> : null}
 
         <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-5">
           <Counter label={t("Discovered")} value={p.discoveredPages} />

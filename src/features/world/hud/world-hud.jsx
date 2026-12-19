@@ -20,6 +20,7 @@ import { isStreetLayout, useWorldData } from "../world-context";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { useLocale } from "@/i18n/locale-store";
 
+import { AmbiencePlayer } from "./ambience-toggle";
 import { CameraControls } from "./camera-controls";
 import { DetailPanel } from "./detail-panel";
 import { DistrictPanel } from "./district-panel";
@@ -42,6 +43,7 @@ export function WorldHud({ searchRef, recommended, is3d, onExitInterior, onStart
 
   return (
     <div data-world-hud className="pointer-events-none absolute inset-0 z-30 flex flex-col">
+      <AmbiencePlayer />
       {viewMode === "interior" ? (
         <ExplorerHud onExit={onExitInterior} />
       ) : viewMode === "walk" ? (

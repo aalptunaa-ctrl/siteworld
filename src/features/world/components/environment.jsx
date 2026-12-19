@@ -3,7 +3,7 @@
 "use client";
 
 import { useFrame, useThree } from "@react-three/fiber";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
 import { usePrefersReducedMotion } from "@/hooks/use-media-query";
@@ -28,6 +28,18 @@ export function withEnv(material) {
   return material;
 }
 
+/** One full day–night cycle, in seconds. */
+export const CYCLE_SECONDS = 240;
+
+/**
+ * Daylight (0–1) at `t` seconds into a cycle that starts at noon: long day
+ * and night plateaus joined by a dusk and a dawn of about 20 seconds each.
+ */
+export function cycleDaylight(t) {
+  const s = Math.cos(((t % CYCLE_SECONDS) / CYCLE_SECONDS) * Math.PI * 2);
+  return Math.min(1, Math.max(0, 0.5 + s * 1.6));
+}
+
 export const SKY = {
   night: { background: "#050816", fog: "#070b1d", metroFog: "#0c0f2c" },
   day: { background: "#b9cde3", fog: "#c6d6e8", metroFog: "#bfd1e6" },
@@ -39,6 +51,11 @@ export const SKY = {
  */
 export function EnvironmentController({ metropolis }) {
   const timeOfDay = useUiStore((s) => s.timeOfDay);
+  const clock = useRef(0);
+  // Enter the cycle from where the light is now: noon by day, midnight by night.
+  useEffect(() => {
+    if (timeOfDay === "cycle") clock.current = envUniforms.uDay.value > 0.5 ? 0 : CYCLE_SECONDS / 2;
+  }, [timeOfDay]);
   const underground = useUiStore((s) => s.layers.underground);
   const reducedMotion = usePrefersReducedMotion();
   const scene = useThree((s) => s.scene);
@@ -54,9 +71,15 @@ export function EnvironmentController({ metropolis }) {
 
   useFrame((_, delta) => {
     const rate = reducedMotion ? 1 : Math.min(1, delta * 2.5);
-    const day = timeOfDay === "day" ? 1 : 0;
+    let day = timeOfDay === "day" ? 1 : 0;
+    if (timeOfDay === "cycle") {
+      if (!reducedMotion) clock.current += delta;
+      day = cycleDaylight(clock.current);
+      const isDay = envUniforms.uDay.value > 0.5;
+      if (useUiStore.getState().isDay !== isDay) useUiStore.getState().setIsDay(isDay);
+    }
     const ghost = underground ? 1 : 0;
-    envUniforms.uDay.value += (day - envUniforms.uDay.value) * rate;
+    envUniforms.uDay.value += (day - envUniforms.uDay.value) * (timeOfDay === "cycle" ? 1 : rate);
     envUniforms.uGhost.value += (ghost - envUniforms.uGhost.value) * rate;
     const t = envUniforms.uDay.value;
     if (scene.background?.isColor) scene.background.copy(colors.nightBg).lerp(colors.dayBg, t);

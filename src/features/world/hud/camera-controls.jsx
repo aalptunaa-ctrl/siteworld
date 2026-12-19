@@ -10,6 +10,8 @@ import { useUiStore } from "@/stores/ui-store";
 import { useWorldStore } from "@/stores/world-store";
 import { useT } from "@/i18n/ui";
 
+import { AmbienceToggle } from "./ambience-toggle";
+
 /** Zoom, fit and reset buttons plus the render-quality picker. */
 export function CameraControls({ recommended, show3dControls = true }) {
   const t = useT();
@@ -39,6 +41,7 @@ export function CameraControls({ recommended, show3dControls = true }) {
           <Button variant="ghost" size="icon-sm" onClick={resetCamera} aria-label={t("Reset camera")}>
             <RotateCcw />
           </Button>
+          <AmbienceToggle />
         </div>
       ) : null}
       {recommended && recommended !== "unsupported" ? (

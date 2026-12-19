@@ -2,7 +2,17 @@
 
 "use client";
 
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, DoorOpen, MapPin, X } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  DoorOpen,
+  Eye,
+  MapPin,
+  PersonStanding,
+  X,
+} from "lucide-react";
 import { useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -14,6 +24,8 @@ import { resetWalkInput, walkInput } from "../walk-input.js";
 import { useWorldData } from "../world-context";
 import { useT } from "@/i18n/ui";
 
+import { AmbienceToggle } from "./ambience-toggle";
+
 /** Overlay for street-level walking: location, door prompt, controls. */
 export function WalkHud() {
   const t = useT();
@@ -22,6 +34,8 @@ export function WalkHud() {
   const doorPageId = useWorldStore((s) => s.nearDoorPageId);
   const enter = useWorldStore((s) => s.enterInterior);
   const exitWalk = useWorldStore((s) => s.exitWalk);
+  const third = useWorldStore((s) => s.walkView === "third");
+  const toggleView = useWorldStore((s) => s.toggleWalkView);
   const touch = useMediaQuery("(pointer: coarse)");
   const door = doorPageId ? lookup.nodeById.get(doorPageId) : null;
 
@@ -33,6 +47,17 @@ export function WalkHud() {
           <p className="text-sm text-ink-50" aria-live="polite">
             {street ?? t("Off the street")}
           </p>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={toggleView}
+            aria-pressed={!third}
+            title={third ? t("Switch to eye level (V)") : t("See your walker from behind (V)")}
+          >
+            {third ? <Eye aria-hidden="true" /> : <PersonStanding aria-hidden="true" />}
+            {third ? t("Eye level") : t("Behind")}
+          </Button>
+          <AmbienceToggle />
           <Button variant="secondary" size="sm" onClick={exitWalk}>
             <X aria-hidden="true" />
             {t("Stop walking")}
@@ -65,7 +90,9 @@ export function WalkHud() {
         <TouchPad />
       ) : (
         <p className="glass pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-sm border border-line px-3 py-1.5 text-[11px] whitespace-nowrap text-ink-400">
-          {t("W/S or ↑/↓ walk · A/D sidestep · ←/→ turn · drag to look · Shift run · E enter · Esc stop")}
+          {t(
+            "W/S or ↑/↓ walk · A/D sidestep · ←/→ turn · drag to look · Shift run · V view · E enter · Esc stop",
+          )}
         </p>
       )}
     </>

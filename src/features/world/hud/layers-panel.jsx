@@ -2,7 +2,7 @@
 
 "use client";
 
-import { Layers3, Moon, Sun } from "lucide-react";
+import { Layers3, Moon, Sun, SunMoon } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -130,6 +130,7 @@ export function LayersPanel() {
             {[
               ["night", t("Night"), Moon],
               ["day", t("Day"), Sun],
+              ["cycle", t("Cycle"), SunMoon],
             ].map(([value, label, Icon]) => (
               <button
                 key={value}

@@ -179,7 +179,8 @@ export function createBuildingMaterial() {
           // hash is stable across a window (interpolated normals are not).
           float face = xFace ? sign(nl.x) : 2.0 * sign(nl.z);
           float r = hash12(id + vec2(vInfo.x, face * 17.0));
-          float lit = step(r, vInfo.y);
+          // Windows come on one by one as the evening darkens (and go off at dawn).
+          float lit = step(r, vInfo.y * smoothstep(0.8, 0.15, uDay));
           float flicker = 0.85 + 0.15 * sin(uTime * 0.7 + r * 40.0);
           vec3 litColor = mix(uWindowTint, vColor * 2.2, 0.35) * flicker;
           vec3 nightWin = mix(color * 0.45, litColor, lit);

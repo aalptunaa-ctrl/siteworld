@@ -24,6 +24,7 @@ export const uiTr = {
   review: "inceleme",
   Day: "Gündüz",
   Night: "Gece",
+  Cycle: "Döngü",
   Depth: "Derinlik",
   District: "Semt",
   Districts: "Semtler",
@@ -271,6 +272,7 @@ export const uiTr = {
   "Scaffolding — fixable findings on an important page":
     "İskele — önemli bir sayfada düzeltilebilir bulgular",
   "Barrier — link to a page that returns an error": "Bariyer — hata veren bir sayfaya giden link",
+  "Smoke — the page itself returns an error": "Duman — sayfanın kendisi hata veriyor",
   "Island across the canal — pages nothing links to":
     "Kanalın ötesindeki ada — hiçbir sayfanın link vermediği sayfalar",
   "{n} site-wide menu and footer links are counted but not drawn individually.":
@@ -284,8 +286,19 @@ export const uiTr = {
   "Stop walking": "Yürümeyi bırak",
   "{n} rooms inside": "içinde {n} oda",
   "Go inside": "İçeri gir",
-  "W/S or ↑/↓ walk · A/D sidestep · ←/→ turn · drag to look · Shift run · E enter · Esc stop":
-    "W/S ya da ↑/↓ yürü · A/D yana adım · ←/→ dön · bakmak için sürükle · Shift koş · E gir · Esc dur",
+  "W/S or ↑/↓ walk · A/D sidestep · ←/→ turn · drag to look · Shift run · V view · E enter · Esc stop":
+    "W/S ya da ↑/↓ yürü · A/D yana adım · ←/→ dön · bakmak için sürükle · Shift koş · V görünüm · E gir · Esc dur",
+  "Eye level": "Göz hizası",
+  "Turn city sounds on": "Şehir seslerini aç",
+  "Turn city sounds off": "Şehir seslerini kapat",
+  "The city being built: {n} pages so far": "Kurulan şehir: şimdiye kadar {n} sayfa",
+  "Each page the crawler reads becomes a building. Red ones answer with an error.":
+    "Tarayıcının okuduğu her sayfa bir binaya dönüşüyor. Kırmızılar hata veriyor.",
+  "{n} pages became buildings. Red ones answer with an error.":
+    "{n} sayfa binaya dönüştü. Kırmızılar hata veriyor.",
+  Behind: "Arkadan",
+  "Switch to eye level (V)": "Göz hizasına geç (V)",
+  "See your walker from behind (V)": "Kendini arkadan gör (V)",
   "Walk controls": "Yürüme kontrolleri",
   "Walk forward": "İleri yürü",
   "Walk back": "Geri yürü",

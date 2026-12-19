@@ -12,6 +12,7 @@ import { resetWalkInput, walkInput } from "../walk-input.js";
 import { useWorldData } from "../world-context";
 
 import { publishCamera } from "./camera-state.js";
+import { createPerson, usePeopleModels } from "./people";
 
 const EYE = 0.9;
 const RADIUS = 0.32;
@@ -20,11 +21,19 @@ const RUN = 2;
 const TURN = 1.9;
 const LOOK = 0.0042;
 const DOOR_RANGE = 1.5;
+// Third-person view: the camera trails the walker's figure.
+const FOLLOW = 3.1;
+const FOLLOW_EYE = 1.45;
+// Seen from behind the walker moves at a human pace (the step matches it).
+const THIRD_SPEED = 2.1;
+const AVATAR_MODEL = "man-casual";
 
 /**
  * First-person walking at street level. Keyboard: W/S or ↑/↓ to walk, A/D
  * to sidestep, ←/→ to turn, Shift to run, E or Enter to go through a door.
  * Drag to look around. Houses are solid: the walker slides along walls.
+ * V switches between seeing your own figure from behind (default) and
+ * first person.
  */
 export function WalkControls() {
   const lookup = useWorldData();
@@ -35,6 +44,14 @@ export function WalkControls() {
   const scene = useThree((s) => s.scene);
   const state = useRef({ x: 0, z: 0, yaw: 0, pitch: -0.05 });
   const keys = useRef(new Set());
+  const third = useWorldStore((s) => s.walkView === "third");
+  const avatar = useRef({ x: 0, z: 0, yaw: 0 });
+  const models = usePeopleModels();
+  const person = useMemo(() => {
+    const model = models?.find((m) => m.file === AVATAR_MODEL);
+    return model ? createPerson(model) : null;
+  }, [models]);
+  useEffect(() => () => person?.dispose(), [person]);
 
   const solids = useMemo(
     () =>
@@ -56,6 +73,7 @@ export function WalkControls() {
     s.z = spawn?.z ?? 0;
     s.yaw = spawn?.yaw ?? 0;
     s.pitch = -0.05;
+    Object.assign(avatar.current, { x: s.x, z: s.z, yaw: s.yaw + Math.PI });
   }, [spawn]);
 
   useEffect(() => {
@@ -85,6 +103,10 @@ export function WalkControls() {
     const down = (e) => {
       if (typing(e)) return;
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault();
+      if (e.code === "KeyV") {
+        useWorldStore.getState().toggleWalkView();
+        return;
+      }
       if (e.code === "KeyE" || e.code === "Enter") {
         const door = useWorldStore.getState().nearDoorPageId;
         if (door) useWorldStore.getState().enterInterior(door);
@@ -144,7 +166,8 @@ export function WalkControls() {
     const turn = (k.has("ArrowLeft") ? 1 : 0) - (k.has("ArrowRight") ? 1 : 0) + walkInput.turn;
     s.yaw += turn * TURN * delta;
 
-    const speed = SPEED * (k.has("ShiftLeft") || k.has("ShiftRight") ? RUN : 1) * delta;
+    const running = k.has("ShiftLeft") || k.has("ShiftRight");
+    const speed = (third ? THIRD_SPEED : SPEED) * (running ? RUN : 1) * delta;
     const fx = -Math.sin(s.yaw);
     const fz = -Math.cos(s.yaw);
     let x = s.x + (fx * fwd + -fz * strafe) * speed;
@@ -163,11 +186,58 @@ export function WalkControls() {
       x *= limit / dist;
       z *= limit / dist;
     }
+    const moved = Math.hypot(x - s.x, z - s.z);
+    const mx = x - s.x;
+    const mz = z - s.z;
     s.x = x;
     s.z = z;
 
-    camera.position.set(x, EYE, z);
-    camera.rotation.set(s.pitch, s.yaw, 0, "YXZ");
+    // The figure: faces where it walks, its step matched to the distance covered.
+    const a = avatar.current;
+    a.x = x;
+    a.z = z;
+    if (moved > 1e-4) {
+      let d = Math.atan2(mx, mz) - a.yaw;
+      while (d > Math.PI) d -= Math.PI * 2;
+      while (d < -Math.PI) d += Math.PI * 2;
+      a.yaw += d * Math.min(1, delta * 10);
+    }
+    if (person) {
+      person.root.position.set(x, 0.06, z);
+      person.root.rotation.y = a.yaw;
+      person.setMotion(delta > 0 ? moved / delta : 0, running);
+      person.update(delta);
+    }
+
+    if (third) {
+      // Behind and a little above the figure; pulled in when a wall is in the way.
+      const cp = Math.cos(s.pitch);
+      const bx = Math.sin(s.yaw) * cp;
+      const by = -Math.sin(s.pitch);
+      const bz = Math.cos(s.yaw) * cp;
+      let dist = FOLLOW;
+      for (let t = 0.3; t <= FOLLOW; t += 0.2) {
+        const px = x + bx * t;
+        const pz = z + bz * t;
+        if (
+          solids.some(
+            (r) => Math.abs(r.x - px) < 6 && Math.abs(r.z - pz) < 6 && pushOutOfRect(px, pz, 0.15, r),
+          )
+        ) {
+          dist = Math.max(0.35, t - 0.3);
+          break;
+        }
+      }
+      // Closer in means higher up, looking over the shoulder rather than into the head.
+      const lift = (FOLLOW - dist) * 0.45;
+      camera.position.set(x + bx * dist, Math.max(0.35, FOLLOW_EYE + by * dist + lift), z + bz * dist);
+      // Aim a little ahead of the figure, so it stays in view however close the camera gets.
+      const ahead = 0.6 + 2.2 * (dist / FOLLOW);
+      camera.lookAt(x - bx * ahead, 1.15 - by * ahead, z - bz * ahead);
+    } else {
+      camera.position.set(x, EYE, z);
+      camera.rotation.set(s.pitch, s.yaw, 0, "YXZ");
+    }
 
     // Nearest door in front of the walker.
     let door = null;
@@ -199,5 +269,5 @@ export function WalkControls() {
     store.setCurrentStreet(street);
   });
 
-  return null;
+  return person ? <primitive object={person.root} visible={third} /> : null;
 }
