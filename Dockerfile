@@ -35,12 +35,12 @@ ENV NODE_ENV=production \
     SITEWORLD_BROWSER_PATH=/usr/bin/chromium
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
-COPY --from=build /app/.next ./.next
+COPY --from=build --chown=node:node /app/.next ./.next
 COPY --from=build /app/public ./public
 COPY next.config.mjs ./
 COPY scripts ./scripts
-# The app runs as "node": it writes the database to /data and Next.js writes
-# optimized images to .next/cache.
+# The app runs as "node": it writes the database to /data, and Next.js writes
+# optimized images to .next/cache and refreshed pages to .next/server.
 RUN mkdir -p /data .next/cache && chown node:node /data && chown -R node:node .next/cache
 USER node
 VOLUME ["/data"]
